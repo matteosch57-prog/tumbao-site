@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://matteosch57-prog.github.io/tumbao-site/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://matteosch57-prog.github.io/tumbao-site/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://matteosch57-prog.github.io/tumbao-site/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://matteosch57-prog.github.io/tumbao-site/fr/"/>
+  </url>
+  <url>
+    <loc>https://matteosch57-prog.github.io/tumbao-site/es/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://matteosch57-prog.github.io/tumbao-site/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://matteosch57-prog.github.io/tumbao-site/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://matteosch57-prog.github.io/tumbao-site/fr/"/>
+  </url>
+  <url>
+    <loc>https://matteosch57-prog.github.io/tumbao-site/fr/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://matteosch57-prog.github.io/tumbao-site/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://matteosch57-prog.github.io/tumbao-site/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://matteosch57-prog.github.io/tumbao-site/fr/"/>
+  </url>
+  <url>
+    <loc>https://matteosch57-prog.github.io/tumbao-site/app/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://matteosch57-prog.github.io/tumbao-site/privacy.html</loc>
+  </url>
+</urlset>
