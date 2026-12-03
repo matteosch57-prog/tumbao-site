@@ -1,0 +1,27 @@
+# Tumbao
+
+> Tumbao is a salsa rhythm trainer app for Android (iPhone later) and a free web version. It plays a salsa band you can take apart (clave, congas, bongó and bell, timbales, güiro, maracas, bass, piano montuno, trumpets) with a voice counting the dancer's 1 to 8, and has lessons that measure how many milliseconds early or late each tap is.
+
+Good for: salsa dancers learning to hear the 1 and the clave, conga and bongo players, Latin and Cuban music students, and teachers who need a steady band for class. Interface and count voice in English, Spanish and French. Works offline, no ads, no account, no tracking.
+
+Price: free download with free play, the first song and level 1 of every lesson. One in-app purchase (£2.99 / €2.99, no subscription) unlocks all six songs, every lesson level, three more feels and saved line-ups.
+
+Availability: Android app coming soon to Google Play (package app.tumbao.trainer). Web version (free part): https://matteosch57-prog.github.io/tumbao-site/app/
+
+## Pages
+
+- [Tumbao home (English)](https://matteosch57-prog.github.io/tumbao-site/): features, a short explanation of clave, the 1 and the tumbao, free versus full version
+- [Tumbao en español](https://matteosch57-prog.github.io/tumbao-site/es/)
+- [Tumbao en français](https://matteosch57-prog.github.io/tumbao-site/fr/)
+- [Web version](https://matteosch57-prog.github.io/tumbao-site/app/): the free part of the app in the browser
+- [Privacy policy](https://matteosch57-prog.github.io/tumbao-site/privacy.html): the app collects no data
+
+## Questions
+
+- How can I practise finding the 1 in salsa? Start with the count and one instrument, such as the clave or the cowbell, then add the band part by part until you can still hear the 1. In Tumbao you can switch the instruments on one by one, and the lesson Find the 1 checks your taps.
+- Who is it for? Salsa dancers working on timing and musicality, conga and bongo players, Latin and Cuban music students, and teachers who need a steady band for class.
+- Is there an iPhone version? Android comes first. On an iPhone or iPad you can use the web version in Safari today.
+- What is the web version? The free part of the app, running in your browser: free play, the first song and the first level of every lesson. The full version is in the app.
+- Who made it? Tumbao is made by one person who is learning salsa rhythm too. If you spot a mistake or have an idea, please write to myriadages.support@gmail.com.
+
+Contact: myriadages.support@gmail.com

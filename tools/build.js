@@ -55,6 +55,7 @@ const T = {
     ],
     faqH: 'Questions',
     faq: [
+      ['How can I practise finding the 1 in salsa?', "Start with the count and one instrument, such as the clave or the cowbell, then add the band part by part until you can still hear the 1. In Tumbao you can switch the instruments on one by one, and the lesson Find the 1 checks your taps."],
       ['Who is it for?', 'Salsa dancers working on timing and musicality, conga and bongo players, Latin and Cuban music students, and teachers who need a steady band for class.'],
       ['Is there an iPhone version?', 'Android comes first. On an iPhone or iPad you can use the web version in Safari today.'],
       ['What is the web version?', 'The free part of the app, running in your browser: free play, the first song and the first level of every lesson. The full version is in the app.'],
@@ -101,6 +102,7 @@ const T = {
     ],
     faqH: 'Preguntas',
     faq: [
+      ['¿Cómo practico encontrar el 1 en la salsa?', 'Empieza con el conteo y un solo instrumento, como la clave o la campana, y añade la banda parte por parte hasta que sigas oyendo el 1. En Tumbao puedes activar los instrumentos uno a uno, y la lección Encuentra el 1 comprueba tus toques.'],
       ['¿Para quién es?', 'Para bailarines de salsa que trabajan el tiempo y la musicalidad, congueros y bongoseros, estudiantes de música latina y cubana, y profesores que necesitan una banda fiable para la clase.'],
       ['¿Hay versión para iPhone?', 'Primero llega Android. En iPhone o iPad ya puedes usar la versión web en Safari.'],
       ['¿Qué es la versión web?', 'La parte gratuita de la app en tu navegador: práctica libre, la primera canción y el primer nivel de cada lección. La versión completa está en la app.'],
@@ -147,6 +149,7 @@ const T = {
     ],
     faqH: 'Questions',
     faq: [
+      ['Comment s’entraîner à trouver le 1 en salsa ?', 'Commencez avec le décompte et un seul instrument, comme la clave ou la cloche, puis ajoutez l’orchestre partie par partie tant que vous entendez encore le 1. Dans Tumbao, vous activez les instruments un par un, et la leçon Trouvez le 1 vérifie vos frappes.'],
       ['Pour qui ?', 'Les danseurs de salsa qui travaillent leur timing et leur musicalité, les joueurs de congas et de bongos, les élèves de musique latine et cubaine, et les profs qui ont besoin d’un orchestre régulier en cours.'],
       ['Y a-t-il une version iPhone ?', 'Android d’abord. Sur iPhone ou iPad, vous pouvez déjà utiliser la version web dans Safari.'],
       ['C’est quoi, la version web ?', 'La partie gratuite de l’appli dans votre navigateur : le jeu libre, la première chanson et le premier niveau de chaque leçon. La version complète est dans l’appli.'],
@@ -326,4 +329,30 @@ ${LANGS.map(l => `  <url>\n    <loc>${SITE + dir(l)}</loc>\n    <lastmod>${UPDAT
   </url>
 </urlset>
 `);
-console.log('built index.html, es/index.html, fr/index.html, sitemap.xml' + (PLAY_LIVE ? '' : ' (Google Play badge not linked yet: PLAY_LIVE = false)'));
+// llms.txt: a plain summary for AI assistants and search tools that read it (llmstxt.org).
+const e = T.en;
+fs.writeFileSync(path.join(root, 'llms.txt'), `# Tumbao
+
+> Tumbao is a salsa rhythm trainer app for Android (iPhone later) and a free web version. It plays a salsa band you can take apart (clave, congas, bongó and bell, timbales, güiro, maracas, bass, piano montuno, trumpets) with a voice counting the dancer's 1 to 8, and has lessons that measure how many milliseconds early or late each tap is.
+
+Good for: salsa dancers learning to hear the 1 and the clave, conga and bongo players, Latin and Cuban music students, and teachers who need a steady band for class. Interface and count voice in English, Spanish and French. Works offline, no ads, no account, no tracking.
+
+Price: free download with free play, the first song and level 1 of every lesson. One in-app purchase (£2.99 / €2.99, no subscription) unlocks all six songs, every lesson level, three more feels and saved line-ups.
+
+Availability: ${PLAY_LIVE ? 'Google Play: ' + PLAY_URL : 'Android app coming soon to Google Play (package app.tumbao.trainer)'}. Web version (free part): ${SITE}app/
+
+## Pages
+
+- [Tumbao home (English)](${SITE}): features, a short explanation of clave, the 1 and the tumbao, free versus full version
+- [Tumbao en español](${SITE}es/)
+- [Tumbao en français](${SITE}fr/)
+- [Web version](${SITE}app/): the free part of the app in the browser
+- [Privacy policy](${SITE}privacy.html): the app collects no data
+
+## Questions
+
+${e.faq.map(([q, a]) => '- ' + q + ' ' + a).join('\n')}
+
+Contact: ${EMAIL}
+`);
+console.log('built index.html, es/index.html, fr/index.html, sitemap.xml, llms.txt' + (PLAY_LIVE ? '' : ' (Google Play badge not linked yet: PLAY_LIVE = false)'));
