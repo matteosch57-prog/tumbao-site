@@ -172,9 +172,15 @@
   .mvol{grid-column:1 / -1;display:flex;align-items:center;gap:10px;color:#9fc3bd;font-size:14px}
   .mvol input{flex:0 1 180px;accent-color:var(--ambar)}
   .mvol .ico{width:17px;height:17px}
-  .like{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0 0 6px}
+  .like{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px}
+  .like .lt{flex:1 1 150px;min-width:0}
   .like small{opacity:.75}
-  .like .lk{font:600 12px/1 inherit;font-family:inherit;padding:4px 8px;border:1.5px solid currentColor;border-radius:999px;margin-left:2px}
+  .like .lb{display:flex;gap:6px;flex:none}
+  .like .lk{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;padding:5px 9px 5px 7px;min-height:30px;border:1.5px solid var(--tinta);border-radius:999px;background:var(--cal);color:var(--tinta);box-shadow:2px 2px 0 var(--tinta)}
+  .like .lk:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--tinta)}
+  .like .lk svg{width:16px;height:16px;flex:none}
+  .like .yt svg{fill:#FF0000}
+  .like .sp svg{fill:#1DB954}
   .likeNote{display:block;opacity:.7;font-size:12px;margin-top:2px}
   .songcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .songcards button{text-align:left;padding:12px 14px;background:var(--cal);border:2px solid var(--tinta);border-radius:12px;box-shadow:3px 3px 0 var(--tinta);min-width:0}
@@ -950,7 +956,8 @@ const STYLES = {
 
 // Six complete songs for salsa. Each section lasts n phrases of 8 counts and names its line-up.
 // hits: the whole band plays only these steps of the phrase together (a break or the ending).
-// prog: the chords of this section, when they differ from the song's own. like: real Cuban recordings with a similar feel, [title, artist] (son, mambo, timba; chosen by character, Matteo asked for Cuban music only).
+// prog: the chords of this section, when they differ from the song's own. like: real Cuban recordings with a similar feel, [title, artist] (Matteo asked for Cuban music only). Matched on tempo and
+// major/minor where tools/songs/results.json has an analysis (AcousticBrainz, often at half tempo), else on character.
 // riffs: the song's own horn lines (moñas), written for its chords. One note is "step:semitones above the key note:length";
 // a "u" before the pitch means the horns play it in unison, otherwise a second horn adds the chord note below.
 // A riff is counted from the start of its section and is written in the song's own clave direction.
@@ -973,7 +980,7 @@ const SONGS = (() => {
   const END = [0, 3, 6, 8], CLAVE23 = [2, 4, 8, 11, 14], CLAVE32 = [0, 3, 6, 10, 12];
   return [
     song({ title:'Mango Maduro', blurb:'Bright and steady, three chords all the way. The place to start.', bpm:180, key:0, prog:0, flip:0,
-      like:[['Échale Salsita','Septeto Nacional'], ['Qué Bueno Baila Usted','Benny Moré'], ['Sandunguera','Los Van Van']],
+      like:[['Échale Salsita','Septeto Nacional'], ['De Camino a la Vereda','Buena Vista Social Club'], ['Qué Bueno Baila Usted','Benny Moré']],
       parts:{clave:0, piano:0, bass:0, guiro:0, maracas:0}, everywhere:1,
       guajeo:guajeo(16, '0:7 2:c 3:9 5:c 7:11 9:c 11:9 13:c 15:7'),
       riffs:[ riff(16, '2:4 4:5:2 6:9 7:11:3 11:12:3 14:9:2'),
@@ -981,21 +988,21 @@ const SONGS = (() => {
       sec('Intro', 2, {clave:0, piano:G}), sec('Verse', 8, V), sec('Break', 1, M, [0]), sec('Montuno', 8, M), sec('Mambo', 4, R(0)),
       sec('Montuno', 8, M), sec('Break', 1, M, [0, 3, 6]), sec('Montuno', 8, M), sec('Mambo', 4, R(1)), sec('Ending', 1, M, END) ]),
     song({ title:'Noche en el Malecón', blurb:'Slower and romantic, in a minor key. A long verse, and new chords when the montuno starts.', bpm:165, key:9, prog:11, flip:0,
-      like:[['La Vida Es un Sueño','Arsenio Rodríguez'], ['El Regreso de María','Adalberto Álvarez y su Son'], ['Lágrimas Negras','Trío Matamoros']],
+      like:[['Lágrimas Negras','Trío Matamoros'], ['Pasaporte','Havana D\'Primera'], ['La Vida Es un Sueño','Arsenio Rodríguez']],
       parts:{clave:0, piano:1, bass:1, guiro:0, maracas:0}, verse:{timbales:0},
       guajeo:guajeo(32, '0:12 2:c 3:7 5:c 7:8 9:c 11:5 13:c 15:11 16:11 18:c 19:14 21:c 23:12 25:c 27:7 29:c 31:12'),
       riffs:[ riff(32, '2:12:2 4:15:3 7:17:4 12:20:2 14:17:2 16:19:3 20:17:2 22:14 23:12:5') ] }, (V, M, X, H, R, G) => [
       sec('Intro', 2, {clave:0, piano:1, bass:1}, null, 10), sec('Verse', 12, V), sec('Break', 1, M, [0]), sec('Montuno', 8, M, null, 10), sec('Mambo', 4, R(0), null, 10),
       sec('Piano and bass', 2, {clave:0, guiro:0, piano:G, bass:1}, null, 10), sec('Montuno', 8, M, null, 10), sec('Mambo', 4, R(0), null, 10), sec('Ending', 1, M, [0, 4, 8], 10) ]),
     song({ title:'Rumbón de Esquina', blurb:'Fast and hard on two chords, clave in 3-2. Three breaks to catch you out.', bpm:205, key:5, prog:2, flip:1,
-      like:[['Échale Limón','NG La Banda'], ['Bacalao con Pan','Irakere'], ['Bonito y Sabroso','Benny Moré']],
+      like:[['Échale Limón','NG La Banda'], ['Burundanga','Celia Cruz & La Sonora Matancera'], ['Bonito y Sabroso','Benny Moré']],
       parts:{clave:0, piano:0, bass:0, guiro:1, maracas:0}, everywhere:1,
       guajeo:guajeo(32, '1:c 3:4 5:c 7:7 8:7 10:c 11:11 13:c 15:14 17:c 19:11 21:c 23:12 24:12 26:c 27:16 29:c 31:12'),
       riffs:[ riff(32, '0:4 3:7:2 6:4 7:7:3 10:11 12:7:2 16:11 19:7:2 22:11 23:12:3 26:12 28:7:2') ] }, (V, M, X, H, R) => [
       sec('Intro', 2, {clave:0, congas:1, timbales:0}), sec('Verse', 6, V), sec('Montuno', 8, M), sec('Break', 1, M, [0, 3, 6]), sec('Mambo', 4, R(0)),
       sec('Montuno', 8, M), sec('Break', 1, M, [0]), sec('Percussion', 4, PERC), sec('Mambo', 4, H(0)), sec('Montuno', 6, M), sec('Break', 1, M, CLAVE32), sec('Montuno', 4, M), sec('Ending', 1, M, CLAVE32) ]),
     song({ title:'Sol de Santiago', blurb:'Cuban flavour at a medium pace. The bass drops out twice for a presión.', bpm:185, key:10, prog:5, flip:0,
-      like:[['Me Dicen Cuba','Havana D\'Primera'], ['Pasaporte','Havana D\'Primera'], ['Soy Todo','Los Van Van']],
+      like:[['Me Dicen Cuba','Havana D\'Primera'], ['La Bruja','NG La Banda'], ['Y Qué Tú Quieres Que Te Den','Adalberto Álvarez y su Son']],
       parts:{clave:1, piano:1, bass:1, guiro:0, maracas:0},
       guajeo:guajeo(32, '0:5 2:c 3:9 5:c 7:11 9:c 11:7 13:c 15:4 16:4 18:c 19:7 21:c 23:4 25:c 27:0 29:c 31:2'),
       riffs:[ riff(32, '1:14 2:17 3:21:2 5:17 7:19:3 11:14:2 14:11:2 16:12:2 19:16:2 22:19 23:16:3') ] }, (V, M, X, H, R) => [
@@ -1003,13 +1010,13 @@ const SONGS = (() => {
       sec('Mambo', 4, R(0), null, 4), sec('Presión', 4, X, null, 4), sec('Montuno', 8, M, null, 4), sec('Ending', 1, M, [0, 3, 6, 7, 8], 4) ]),
     // close to son: no timbales, one conga, the tres-style guajeo and the tresillo bass; the bongo player moves to the bell for the montuno
     song({ title:'Café con Clave', blurb:'Slow and minor, close to son, clave in 3-2. The intro has only clave and bass.', bpm:150, key:2, prog:9, flip:1,
-      like:[['Chan Chan','Buena Vista Social Club'], ['El Cuarto de Tula','Buena Vista Social Club'], ['Candela','Buena Vista Social Club']],
+      like:[['Chan Chan','Buena Vista Social Club'], ['El Carretero','Buena Vista Social Club'], ['Son de la Loma','Trío Matamoros']],
       parts:{clave:0, piano:3, bass:3, guiro:0, maracas:1, congas:1, timbales:false},
       riffs:[ riff(32, '2:u7:2 4:u10:2 7:u8:3 11:u7:4 18:u12:2 20:u10:2 23:u8:3 27:u11:2 30:u7:2') ] }, (V, M, X, H, R) => [
       sec('Intro', 4, {clave:0, bass:3}), sec('Verse', 8, V), sec('Montuno', 8, M), sec('Mambo', 4, R(0)), sec('Montuno', 6, M),
       sec('Break', 1, M, [0, 3, 6]), sec('Montuno', 6, M), sec('Ending', 1, M, [0, 6, 8]) ]),
     song({ title:'Fuego en el Barrio', blurb:'Minor and brassy on two chords. The horns open the song and come back for two mambos.', bpm:192, key:4, prog:3, flip:0,
-      like:[['La Bruja','NG La Banda'], ['Fuego en el 23','Arsenio Rodríguez'], ['Qué Rico el Mambo','Pérez Prado']],
+      like:[['Llegó Van Van','Los Van Van'], ['Esto Te Pone la Cabeza Mala','Los Van Van'], ['Que Palo Es Ese','Los Van Van']],
       parts:{clave:false, piano:0, bass:1, guiro:false, maracas:0}, everywhere:1,
       guajeo:guajeo(32, '0:12 2:c 3:7 5:c 7:11 9:c 11:14 13:c 15:11 16:14 18:c 19:11 21:c 23:12 25:c 27:7 29:c 31:12'),
       riffs:[ riff(32, '0:u0 2:u3 3:u7:2 6:u3 7:u2:3 10:14 11:11:2 14:14:2 16:u2 18:u-1 19:u2:2 22:u-1 23:u0:3 26:15 27:12:2 30:7:2') ] }, (V, M, X, H, R, G) => [
@@ -1573,11 +1580,14 @@ function openOut(url) {
   if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) location.href = url;   // Android hands it to the YouTube or Spotify app
   else window.open(url, '_blank', 'noopener');
 }
+const LOGO = {   // brand marks from Simple Icons (CC0)
+  yt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+  sp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>' };
 function paintLike(dd) {
   dd.textContent = '';
   for (const [t, a] of song().like) {
     const q = encodeURIComponent(t + ' ' + a), row = document.createElement('span'); row.className = 'like';
-    row.innerHTML = '<b></b> <small></small><button class="lk">YouTube</button><button class="lk">Spotify</button>';
+    row.innerHTML = '<span class="lt"><b></b> <small></small></span><span class="lb"><button class="lk yt">' + LOGO.yt + 'YouTube</button><button class="lk sp">' + LOGO.sp + 'Spotify</button></span>';
     row.querySelector('b').textContent = t; row.querySelector('small').textContent = a;
     const [yt, sp] = row.querySelectorAll('button');
     yt.setAttribute('aria-label', t + ': YouTube'); sp.setAttribute('aria-label', t + ': Spotify');
