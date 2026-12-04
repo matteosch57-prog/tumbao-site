@@ -1347,7 +1347,7 @@ function scheduleStep(step, t) {
 }
 function tick() {
   if (!playing || !timer) return;
-  const ahead = document.hidden ? 1.6 : .22;
+  const ahead = document.hidden ? 2.5 : .22;   // hidden or screen off: timers wake about once a second, so schedule further ahead
   if (nextTime < ctx.currentTime - .25) nextTime = ctx.currentTime + .03;   // recover after a stall
   while (nextTime < ctx.currentTime + ahead) {
     if (songOn() && nextStep >= songSteps()) {   // the song is over: let the last chord ring, then stop
@@ -1564,7 +1564,14 @@ document.querySelectorAll('svg[data-i]').forEach(el => { el.innerHTML = ICON[el.
 
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function pulse(el) { if (el && el.animate && !calm.matches) el.animate([{transform:'scale(1.16)', filter:'brightness(1.22)'}, {transform:'scale(1)', filter:'none'}], {duration:160, easing:'ease-out'}); }
-function paintPlay() { document.body.classList.toggle('playing', playing); for (const id of ['play', 'playD', 'stPlay']) { $(id).classList.toggle('on', playing); $(id).setAttribute('aria-label', playing ? 'Stop' : 'Play'); } paintDock(); }
+// Android: while the band plays, a media notification keeps it going with the screen off (PlaybackService)
+let nativeOn = false;
+function nativePlaying() {
+  const N = window.TumbaoNative; if (!N || nativeOn === playing) return; nativeOn = playing;
+  const what = game ? LESSONS.find(l => l.id === game.mode).title : state.mode === 'songs' ? song().title : 'Free play';
+  try { N.playing(playing, 'Tumbao', tr(what), tr('Stop')); } catch (e) {}
+}
+function paintPlay() { document.body.classList.toggle('playing', playing); nativePlaying(); for (const id of ['play', 'playD', 'stPlay']) { $(id).classList.toggle('on', playing); $(id).setAttribute('aria-label', playing ? 'Stop' : 'Play'); } paintDock(); }
 function paintDock() {
   $('dockL').textContent = document.body.classList.contains('loading') ? 'Loading the sounds' : game ? LESSONS.find(l => l.id === game.mode).title : state.mode === 'songs' ? song().title : state.mode === 'learn' ? 'Pick a lesson' : 'Free play';
   $('bottom').classList.toggle('tapping', !!game && TAPPING.includes(game.mode));
