@@ -10,7 +10,7 @@ const SITE = 'https://matteosch57-prog.github.io/tumbao-site/';
 const PLAY_LIVE = false;
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.tumbao.trainer';
 const EMAIL = 'myriadages.support@gmail.com';
-const UPDATED = '2026-12-03';
+const UPDATED = '2026-12-09';
 
 const LANGS = ['en', 'es', 'fr'];
 const dir = l => l === 'en' ? '' : l + '/';
@@ -30,7 +30,7 @@ const T = {
     shotAlt: ['Free play: the count fan and the instruments of the band', 'An instrument opened: the conga tumbao, stroke by stroke', 'A song playing: the montuno section, with what to listen for', 'The lessons, with levels and stars', 'A lesson: tap with the count and see how many milliseconds early or late you were'],
     featH: 'What’s inside',
     feats: [
-      ['Free play', 'Build the band, one part at a time', 'Clave, congas, bongó and bell, timbales, güiro, maracas, bass, piano montuno and trumpets. Mute or solo any of them, open it to see every stroke of its pattern, and set your own tempo, key and chords. Clave in 2-3 or 3-2.'],
+      ['Free play', 'Build the band, one part at a time', 'Clave, congas, bongó and bell, timbales, güiro, maracas, bass, piano montuno and trumpets. Mute or solo any of them, open it to see every stroke of its pattern, and set your own tempo, key and chords. Clave in 2-3 or 3-2, and dance timing On1 or On2.'],
       ['Songs', 'Six songs to dance and count to', 'Arrangements written for the app, each with its own tempo, key and sections: verse, montuno, mambo, breaks and an ending. The screen always shows which section you are in and which count you are on.'],
       ['Lessons', 'Tap along and see your timing', 'Six lessons: Meet the band, Keep the beat, Clap the clave, Find the 1, Train your ear and A whole song. Tumbao tells you how many milliseconds early or late each tap was, so you know whether you rush or drag.'],
       ['Big count', 'The count, full screen', 'Put the stained-glass count fan on the whole screen for a class, a practice or the dance floor.'],
@@ -51,7 +51,7 @@ const T = {
     trust: [
       ['Checked against sources', 'The rhythms follow published sources, listed in the app under “Where this comes from”. Where the app makes its own choices, such as the song arrangements, it says so.'],
       ['Works offline', 'Every sound is inside the app. Nothing is collected and nothing is sent anywhere.'],
-      ['English, Spanish, French', 'The interface and the voice that counts the beats, in all three.'],
+      ['English, Spanish, French', 'The interface, and a real recorded voice counting the beats, in all three.'],
     ],
     faqH: 'Questions',
     faq: [
@@ -77,7 +77,7 @@ const T = {
     shotAlt: ['Práctica libre: el abanico del conteo y los instrumentos de la banda', 'Un instrumento abierto: el tumbao de las congas, golpe a golpe', 'Una canción sonando: el montuno, con lo que hay que escuchar', 'Las lecciones, con niveles y estrellas', 'Una lección: toca con el conteo y mira cuántos milisegundos te adelantas o te atrasas'],
     featH: 'Qué trae',
     feats: [
-      ['Práctica libre', 'Arma la banda parte por parte', 'Clave, congas, bongó y campana, timbales, güiro, maracas, bajo, montuno de piano y trompetas. Silencia o deja solo cualquiera, ábrelo para ver cada golpe de su patrón y elige tempo, tonalidad y acordes. Clave en 2-3 o 3-2.'],
+      ['Práctica libre', 'Arma la banda parte por parte', 'Clave, congas, bongó y campana, timbales, güiro, maracas, bajo, montuno de piano y trompetas. Silencia o deja solo cualquiera, ábrelo para ver cada golpe de su patrón y elige tempo, tonalidad y acordes. Clave en 2-3 o 3-2, y el baile en On1 u On2.'],
       ['Canciones', 'Seis canciones para bailar y contar', 'Arreglos hechos para la app, cada uno con su tempo, su tonalidad y sus secciones: verso, montuno, mambo, cortes y final. La pantalla siempre muestra en qué sección estás y en qué tiempo vas.'],
       ['Lecciones', 'Toca al ritmo y mira tu tiempo', 'Seis lecciones: Conoce la banda, Mantén el pulso, Toca la clave, Encuentra el 1, Entrena el oído y Una canción entera. Tumbao te dice cuántos milisegundos te adelantas o te atrasas en cada toque.'],
       ['Conteo grande', 'El conteo a pantalla completa', 'Pon el abanico del conteo en toda la pantalla para una clase, un ensayo o la pista de baile.'],
@@ -98,7 +98,7 @@ const T = {
     trust: [
       ['Comprobada con fuentes', 'Los ritmos siguen fuentes publicadas, que la app cita en «De dónde sale esto». Donde la app decide por su cuenta, como en los arreglos de las canciones, lo indica.'],
       ['Funciona sin conexión', 'Todos los sonidos están dentro de la app. No se recoge nada y no se envía nada.'],
-      ['Español, inglés y francés', 'La interfaz y la voz que cuenta los tiempos, en los tres idiomas.'],
+      ['Español, inglés y francés', 'La interfaz, y una voz real grabada que cuenta los tiempos, en los tres idiomas.'],
     ],
     faqH: 'Preguntas',
     faq: [
@@ -124,7 +124,7 @@ const T = {
     shotAlt: ['Jeu libre : l’éventail du décompte et les instruments de l’orchestre', 'Un instrument ouvert : le tumbao des congas, coup par coup', 'Une chanson en cours : le montuno, avec ce qu’il faut écouter', 'Les leçons, avec niveaux et étoiles', 'Une leçon : frappez avec le décompte et voyez de combien de millisecondes vous étiez en avance ou en retard'],
     featH: 'Ce qu’il y a dedans',
     feats: [
-      ['Jeu libre', 'Montez l’orchestre, une partie à la fois', 'Clave, congas, bongos et cloche, timbales, güiro, maracas, basse, montuno au piano et trompettes. Coupez ou isolez n’importe lequel, ouvrez-le pour voir chaque coup de son motif, et choisissez tempo, tonalité et accords. Clave en 2-3 ou 3-2.'],
+      ['Jeu libre', 'Montez l’orchestre, une partie à la fois', 'Clave, congas, bongos et cloche, timbales, güiro, maracas, basse, montuno au piano et trompettes. Coupez ou isolez n’importe lequel, ouvrez-le pour voir chaque coup de son motif, et choisissez tempo, tonalité et accords. Clave en 2-3 ou 3-2, et la danse en On1 ou On2.'],
       ['Chansons', 'Six chansons pour danser et compter', 'Des arrangements écrits pour l’appli, chacun avec son tempo, sa tonalité et ses parties : couplet, montuno, mambo, breaks et fin. L’écran montre toujours dans quelle partie vous êtes et sur quel temps.'],
       ['Leçons', 'Frappez en rythme et voyez votre timing', 'Six leçons : Rencontrez l’orchestre, Garder le tempo, Frappez la clave, Trouvez le 1, Entraînez votre oreille et Une chanson entière. Tumbao vous dit de combien de millisecondes chaque frappe était en avance ou en retard.'],
       ['Grand décompte', 'Le décompte en plein écran', 'Affichez l’éventail du décompte sur tout l’écran pour un cours, une répétition ou la piste de danse.'],
@@ -145,7 +145,7 @@ const T = {
     trust: [
       ['Vérifié sur des sources', 'Les rythmes suivent des sources publiées, listées dans l’appli sous « D’où ça vient ». Quand l’appli fait ses propres choix, comme les arrangements des chansons, elle le dit.'],
       ['Fonctionne hors ligne', 'Tous les sons sont dans l’appli. Rien n’est collecté et rien n’est envoyé.'],
-      ['Français, anglais, espagnol', 'L’interface et la voix qui compte les temps, dans les trois langues.'],
+      ['Français, anglais, espagnol', 'L’interface, et une vraie voix enregistrée qui compte les temps, dans les trois langues.'],
     ],
     faqH: 'Questions',
     faq: [
