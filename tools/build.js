@@ -1,16 +1,23 @@
-// Builds the landing pages: index.html (English), es/index.html, fr/index.html, and sitemap.xml.
-// Usage: node tools/build.js      Edit the texts below, never the generated pages.
+// Builds the landing pages (index.html, es/index.html, fr/index.html), the guide pages (texts in tools/guides.js),
+// 404.html, sitemap.xml, robots.txt and llms.txt.
+// Usage: node tools/build.js      Edit the texts below and in tools/guides.js, never the generated pages.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
+const { PAT, ROW, SRC, GUIDES, GT } = require('./guides.js');
 
 // ---- settings ------------------------------------------------------------------------------------------------
 // The public address of the site. Change it here if the site moves to its own domain.
+// Moving to a new domain: change SITE, put the bare domain (for example tumbaoapp.com) in the file CNAME at the
+// top of the repo, and rebuild. Steps for the DNS side are in README.md.
 const SITE = 'https://matteosch57-prog.github.io/tumbao-site/';
+// Google Search Console, "HTML tag" verification: paste the content="..." value here. Not needed for a "Domain"
+// property, which is verified with a DNS record instead.
+const GOOGLE_VERIFY = '';
 // Set to true on the day Tumbao is public on Google Play: the badge becomes a link to the store page.
 const PLAY_LIVE = false;
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.tumbao.trainer';
 const EMAIL = 'myriadages.support@gmail.com';
-const UPDATED = '2026-12-09';
+const UPDATED = '2026-12-17';
 
 const LANGS = ['en', 'es', 'fr'];
 const dir = l => l === 'en' ? '' : l + '/';
@@ -20,9 +27,9 @@ const up = l => l === 'en' ? '' : '../';
 const T = {
   en: {
     name: 'English',
-    title: 'Tumbao: salsa rhythm trainer app for Android, with a band and a count',
+    title: 'Tumbao: Salsa Rhythm Trainer app, with a full band and a count',
     desc: 'Practise salsa timing with a real-sounding band: clave, congas, bell, bass and piano, a voice counting 1 to 8, lessons that measure your taps, and six songs. Offline, no ads. Try it free in your browser.',
-    tag: 'Salsa rhythm trainer',
+    tag: 'Salsa rhythm trainer', readMore: 'Read more',
     lede: 'A salsa band you can take apart. Switch the instruments on one at a time, hear how each part sits against the clave, and practise with a voice counting the dancer’s 1 to 8.',
     soon: 'Coming soon to Google Play',
     tryWeb: 'Try it in your browser',
@@ -67,9 +74,9 @@ const T = {
   },
   es: {
     name: 'Español',
-    title: 'Tumbao: app para entrenar el ritmo de la salsa, con banda y conteo',
+    title: 'Tumbao: app para aprender el ritmo de la salsa, con banda y conteo',
     desc: 'Practica el tiempo de la salsa con una banda que suena de verdad: clave, congas, campana, bajo y piano, una voz que cuenta del 1 al 8, lecciones que miden tus toques y seis canciones. Sin conexión y sin anuncios. Pruébala gratis en el navegador.',
-    tag: 'Entrena el ritmo de la salsa',
+    tag: 'Entrena el ritmo de la salsa', readMore: 'Sigue leyendo',
     lede: 'Una banda de salsa que puedes desarmar. Activa los instrumentos uno a uno, escucha cómo encaja cada parte con la clave y practica con una voz que cuenta del 1 al 8, como en el baile.',
     soon: 'Muy pronto en Google Play',
     tryWeb: 'Pruébala en el navegador',
@@ -114,9 +121,9 @@ const T = {
   },
   fr: {
     name: 'Français',
-    title: 'Tumbao : appli pour travailler le rythme de la salsa, avec orchestre et décompte',
+    title: 'Tumbao : appli pour apprendre le rythme de la salsa, avec orchestre et décompte',
     desc: 'Travaillez le timing de la salsa avec un vrai orchestre : clave, congas, cloche, basse et piano, une voix qui compte de 1 à 8, des leçons qui mesurent vos frappes et six chansons. Hors ligne, sans pub. Essayez-la gratuitement dans le navigateur.',
-    tag: 'Coach de rythme salsa',
+    tag: 'Coach de rythme salsa', readMore: 'Pour aller plus loin',
     lede: 'Un orchestre de salsa que l’on peut démonter. Activez les instruments un par un, écoutez comment chaque partie se place par rapport à la clave, et pratiquez avec une voix qui compte les temps du danseur, de 1 à 8.',
     soon: 'Bientôt sur Google Play',
     tryWeb: 'Essayer dans le navigateur',
@@ -176,71 +183,102 @@ const ICONS = {
 };
 const ico = (k, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
-// clave grid: 16 eighth-note cells, counted 1 & 2 & ... 8 &
-const CLAVE = { '2-3': [2, 4, 8, 11, 14], '3-2': [0, 3, 6, 10, 12] };
-const claveRow = (lbl, hits) => {
-  let cells = '';
-  for (let i = 0; i < 16; i++) cells += `<span class="${hits.includes(i) ? 'hit' : ''}${i % 2 ? ' and' : ''}">${i % 2 ? '&amp;' : i / 2 + 1}</span>`;
-  return `<div class="clave"><b>${esc(lbl)}</b><div class="cells" role="img" aria-label="${esc(lbl)}: ${hits.map(i => i % 2 ? '&amp;' : i / 2 + 1).join(', ')}">${cells}</div></div>`;
+// ---- pieces shared by every page -----------------------------------------------------------------------------
+const cellLbl = i => i % 2 ? '&amp;' : i / 2 + 1;
+// One chart row: 16 boxes. Capital letter = stroke, small letter = lighter stroke, S and O keep their letter.
+const gridRow = (lbl, pat, wide) => {
+  const c = pat.split(' ');
+  const cells = c.map((k, i) => `<span class="${k === '.' ? '' : k === k.toLowerCase() ? 'soft' : 'hit'}${i % 2 ? ' and' : ''}">${k === 'S' || k === 'O' ? k : cellLbl(i)}</span>`).join('');
+  const said = c.map((k, i) => k === '.' ? '' : (i % 2 ? (i - 1) / 2 + 1 + '&amp;' : i / 2 + 1)).filter(Boolean).join(', ');
+  return `<div class="clave${wide ? ' wide' : ''}"><b>${esc(lbl)}</b><div class="cells" role="img" aria-label="${esc(lbl)}: ${said}">${cells}</div></div>`;
 };
+const guidePath = (g, l) => dir(l) + g[l].slug + '/';
+const LOCALE = { en: 'en_GB', es: 'es_ES', fr: 'fr_FR' };
+const ORG = { '@type': 'Organization', '@id': SITE + '#org', name: 'Tumbao', url: SITE, logo: SITE + 'assets/icon-512.png', email: EMAIL };
 
-function page(l) {
-  const t = T[l], u = up(l), url = SITE + dir(l);
+// alts: for each language, the path of this page from the top of the site ('' for the English home page).
+function head({ l, u, pathName, title, desc, alts, ld, type }) {
+  return `<!doctype html>
+<html lang="${l}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${SITE + pathName}">
+${LANGS.map(k => `<link rel="alternate" hreflang="${k}" href="${SITE + alts[k]}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${SITE + alts.en}">${GOOGLE_VERIFY ? `\n<meta name="google-site-verification" content="${esc(GOOGLE_VERIFY)}">` : ''}
+<meta name="theme-color" content="#17303a">
+<link rel="icon" href="${u}assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="${u}assets/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="${u}assets/apple-touch-icon.png">
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="Tumbao">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE + pathName}">
+<meta property="og:image" content="${SITE}assets/share-${l === 'es' ? 'es' : 'en'}.jpg">
+<meta property="og:image:width" content="1024"><meta property="og:image:height" content="500">
+<meta property="og:locale" content="${LOCALE[l]}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="${u}assets/fonts/Yellowtail-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${u}assets/site.css">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="${u}${dir(l) || './'}"><img src="${u}assets/icon-192.png" alt="" width="40" height="40"><span>Tumbao</span></a>
+  <nav class="langs" aria-label="${esc(T[l].langLbl)}">${LANGS.map(k => k === l ? `<b aria-current="page" lang="${k}">${k.toUpperCase()}</b>` : `<a href="${u}${alts[k] || './'}" hreflang="${k}" lang="${k}" title="${T[k].name}">${k.toUpperCase()}</a>`).join('')}</nav>
+</header>
+`;
+}
+const guideLinks = (l, u, skip) => GUIDES.filter(g => g.id !== skip).map(g => `<a href="${u}${guidePath(g, l)}">${esc(g[l].nav)}</a>`);
+function foot(l, u) {
+  const t = T[l];
+  return `<footer>
+  <p>${guideLinks(l, u).join(' · ')}</p>
+  <p><a href="${u}app/">${esc(t.web)}</a> · <a href="${u}privacy.html">${esc(t.privacy)}</a> · ${esc(t.contact)}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
+  <p class="tm">${esc(t.tm)}</p>
+</footer>
+</body>
+</html>
+`;
+}
+function getBadge(l, u) {
+  const t = T[l];
   const badge = `<img src="${u}assets/google-play-${l}.svg" alt="Google Play" width="200" height="59">`;
-  const get = PLAY_LIVE
+  return PLAY_LIVE
     ? `<a class="badge" href="${PLAY_URL}${l === 'en' ? '' : '&amp;hl=' + l}">${badge}</a>`
     : `<span class="badge soon">${badge}<span>${esc(t.soon)}</span></span>`;
+}
+
+// ---- landing page --------------------------------------------------------------------------------------------
+function page(l) {
+  const t = T[l], u = up(l), url = SITE + dir(l);
+  const get = getBadge(l, u);
   const shots = [1, 2, 3, 4, 5].map(i => `<img src="${u}assets/shots/${l}-${i}.webp" alt="${esc(t.shotAlt[i - 1])}" width="540" height="960" loading="${i === 1 ? 'eager' : 'lazy'}">`);
   const featIco = ['sliders', 'disc', 'cap', 'max'], featShot = [[1, 82], [2, 70], [4, 45], null];   // [screenshot index, vertical focus %]
   const bigCount = '<div class="big" aria-hidden="true">' + [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<span${n === 1 ? ' class="on"' : ''}>${n}</span>`).join('') + '</div>';
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebSite', '@id': SITE + '#site', name: 'Tumbao', url: SITE, inLanguage: LANGS },
+      { '@type': 'WebSite', '@id': SITE + '#site', name: 'Tumbao', alternateName: 'Tumbao: Salsa Rhythm Trainer', url: SITE, inLanguage: LANGS, publisher: { '@id': SITE + '#org' } },
+      ORG,
       { '@type': 'MobileApplication', name: 'Tumbao', alternateName: 'Tumbao: Salsa Rhythm Trainer', operatingSystem: 'Android',
         applicationCategory: 'EducationalApplication', applicationSubCategory: 'Music', description: t.desc, url,
-        image: SITE + 'assets/icon-512.png', screenshot: SITE + `assets/shots/${l}-1.webp`, inLanguage: LANGS,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, ...(PLAY_LIVE ? { installUrl: PLAY_URL } : {}) },
+        image: SITE + 'assets/icon-512.png', screenshot: [1, 2, 3, 4, 5].map(i => SITE + `assets/shots/${l}-${i}.webp`), inLanguage: LANGS,
+        isAccessibleForFree: true, publisher: { '@id': SITE + '#org' },
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' }, ...(PLAY_LIVE ? { installUrl: PLAY_URL } : {}) },
+      { '@type': 'FAQPage', '@id': url + '#faq', inLanguage: l,
+        mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   };
-  return `<!doctype html>
-<html lang="${l}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(t.title)}</title>
-<meta name="description" content="${esc(t.desc)}">
-<link rel="canonical" href="${url}">
-${LANGS.map(k => `<link rel="alternate" hreflang="${k}" href="${SITE + dir(k)}">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="${SITE}">
-<meta name="theme-color" content="#17303a">
-<link rel="icon" href="${u}assets/favicon-48.png" sizes="48x48" type="image/png">
-<link rel="icon" href="${u}assets/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="${u}assets/apple-touch-icon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Tumbao">
-<meta property="og:title" content="${esc(t.title)}">
-<meta property="og:description" content="${esc(t.desc)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}assets/share-${l === 'es' ? 'es' : 'en'}.jpg">
-<meta property="og:image:width" content="1024"><meta property="og:image:height" content="500">
-<meta property="og:locale" content="${{ en: 'en_GB', es: 'es_ES', fr: 'fr_FR' }[l]}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="${u}assets/fonts/Yellowtail-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${u}assets/site.css">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
-</head>
-<body>
-<header class="bar">
-  <a class="brand" href="${u}${dir(l)}"><img src="${u}assets/icon-192.png" alt="" width="40" height="40"><span>Tumbao</span></a>
-  <nav class="langs" aria-label="${esc(t.langLbl)}">${LANGS.map(k => k === l ? `<b aria-current="page" lang="${k}">${k.toUpperCase()}</b>` : `<a href="${u}${dir(k)}" hreflang="${k}" lang="${k}" title="${T[k].name}">${k.toUpperCase()}</a>`).join('')}</nav>
-</header>
-
+  const alts = Object.fromEntries(LANGS.map(k => [k, dir(k)]));
+  return head({ l, u, pathName: dir(l), title: t.title, desc: t.desc, alts, ld, type: 'website' }) + `
 <main>
 <section class="hero">
   <div class="copy">
-    <h1>Tumbao</h1>
-    <p class="tag">${esc(t.tag)}</p>
+    <h1>Tumbao <span class="tag">${esc(t.tag)}</span></h1>
     <p class="lede">${esc(t.lede)}</p>
     <div class="cta" id="get">
       ${get}
@@ -269,8 +307,9 @@ ${t.feats.map((f, i) => `    <article class="feat">
   <div class="cols">
 ${t.learn.map(([h, p]) => `    <div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('\n')}
   </div>
-  ${claveRow(t.claveLbl[0], CLAVE['2-3'])}
-  ${claveRow(t.claveLbl[1], CLAVE['3-2'])}
+  ${gridRow(t.claveLbl[0], PAT.clave23)}
+  ${gridRow(t.claveLbl[1], PAT.clave32)}
+  <p class="readmore"><b>${esc(t.readMore)}:</b> ${guideLinks(l, u).join(' · ')}</p>
 </section>
 
 <section class="card">
@@ -302,24 +341,103 @@ ${t.faq.map(([q, a]) => `  <details><summary>${esc(q)}</summary><p>${mail(a)}</p
 </section>
 </main>
 
-<footer>
-  <p><a href="${u}app/">${esc(t.web)}</a> · <a href="${u}privacy.html">${esc(t.privacy)}</a> · ${esc(t.contact)}: <a href="mailto:${EMAIL}">${EMAIL}</a></p>
-  <p class="tm">${esc(t.tm)}</p>
-</footer>
-</body>
-</html>
-`;
+` + foot(l, u);
 }
 
-for (const l of LANGS) {
-  const out = path.join(root, dir(l), 'index.html');
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, page(l));
+// ---- guide pages ---------------------------------------------------------------------------------------------
+function guidePage(g, l) {
+  const t = g[l], gt = GT[l], pathName = guidePath(g, l), u = l === 'en' ? '../' : '../../', url = SITE + pathName;
+  const alts = Object.fromEntries(LANGS.map(k => [k, guidePath(g, k)]));
+  const body = t.blocks.map(b =>
+    b.h ? `<h2>${esc(b.h)}</h2>`
+    : b.p ? `<p>${esc(b.p)}</p>`
+    : b.ul ? `<ul>${b.ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+    : b.ol ? `<ol>${b.ol.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+    : `<div class="chart">${b.grid.map(k => gridRow(ROW[l][k], PAT[k], true)).join('')}</div>`).join('\n');
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Article', '@id': url + '#article', headline: t.h1, name: t.title, description: t.desc, inLanguage: l, url, mainEntityOfPage: url,
+        datePublished: UPDATED, dateModified: UPDATED, image: SITE + `assets/share-${l === 'es' ? 'es' : 'en'}.jpg`,
+        author: { '@id': SITE + '#org' }, publisher: { '@id': SITE + '#org' }, isPartOf: { '@id': SITE + '#site' },
+        about: ['Salsa music', 'Clave (rhythm)', 'Salsa (dance)'] },
+      ORG,
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Tumbao', item: SITE + dir(l) },
+        { '@type': 'ListItem', position: 2, name: t.nav, item: url } ] },
+    ],
+  };
+  return head({ l, u, pathName, title: t.title + ' | Tumbao', desc: t.desc, alts, ld, type: 'article' }) + `
+<main class="narrow">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="${u}${dir(l) || './'}">Tumbao</a> <span aria-hidden="true">›</span> ${esc(t.nav)}</nav>
+<article class="card guide">
+  <h1>${esc(t.h1)}</h1>
+  <p class="lede2">${esc(t.lede)}</p>
+${body}
+  <div class="cta"><a class="plaque" href="${u}app/">${ico('play')}<span>${esc(gt.cta)}</span></a>${getBadge(l, u)}</div>
+  <p class="small">${esc(gt.legend)}</p>
+</article>
+
+<section class="card more">
+  <h2>${esc(gt.more)}</h2>
+  <p>${guideLinks(l, u, g.id).concat(`<a href="${u}${dir(l) || './'}">Tumbao: ${esc(T[l].tag)}</a>`).join(' · ')}</p>
+  <h3>${esc(gt.srcH)}</h3>
+  <p class="small">${esc(gt.srcNote)}</p>
+  <ul class="srcs">${g.src.map(k => `<li><a href="${SRC[k][1]}" rel="noopener">${esc(SRC[k][0])}</a></li>`).join('')}</ul>
+</section>
+</main>
+
+` + foot(l, u);
 }
-const alt = LANGS.map(k => `    <xhtml:link rel="alternate" hreflang="${k}" href="${SITE + dir(k)}"/>`).join('\n');
-fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+
+// ---- write everything ----------------------------------------------------------------------------------------
+const write = (rel, text) => { const out = path.join(root, rel); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, text); };
+for (const l of LANGS) write(dir(l) + 'index.html', page(l));
+for (const g of GUIDES) for (const l of LANGS) write(guidePath(g, l) + 'index.html', guidePage(g, l));
+
+// 404 page: GitHub Pages shows it for any address that does not exist. Absolute links, because it can appear anywhere.
+write('404.html', `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Tumbao</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="${SITE}assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="${SITE}assets/site.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="${SITE}"><img src="${SITE}assets/icon-192.png" alt="" width="40" height="40"><span>Tumbao</span></a></header>
+<main class="narrow">
+<section class="card guide">
+  <h1>${esc(GT.en.notFoundT)}</h1>
+  <p>${esc(GT.en.notFoundP)}</p>
+  <ul>
+    <li><a href="${SITE}">Tumbao: ${esc(T.en.tag)}</a> · <a href="${SITE}es/">Español</a> · <a href="${SITE}fr/">Français</a></li>
+${GUIDES.map(g => `    <li><a href="${SITE + guidePath(g, 'en')}">${esc(g.en.nav)}</a></li>`).join('\n')}
+    <li><a href="${SITE}app/">${esc(T.en.web)}</a></li>
+    <li><a href="${SITE}privacy.html">${esc(T.en.privacy)}</a></li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
+`);
+
+// privacy.html is written by hand; only its canonical address follows SITE.
+{
+  const f = path.join(root, 'privacy.html'), canon = `<link rel="canonical" href="${SITE}privacy.html">`;
+  let h = fs.readFileSync(f, 'utf8');
+  h = /<link rel="canonical"[^>]*>/.test(h) ? h.replace(/<link rel="canonical"[^>]*>/, canon) : h.replace('</title>', '</title>\n' + canon);
+  fs.writeFileSync(f, h);
+}
+
+const altLinks = paths => LANGS.map(k => `    <xhtml:link rel="alternate" hreflang="${k}" href="${SITE + paths[k]}"/>`).join('\n')
+  + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE + paths.en}"/>`;
+const groups = [Object.fromEntries(LANGS.map(k => [k, dir(k)])), ...GUIDES.map(g => Object.fromEntries(LANGS.map(k => [k, guidePath(g, k)])))];
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${LANGS.map(l => `  <url>\n    <loc>${SITE + dir(l)}</loc>\n    <lastmod>${UPDATED}</lastmod>\n${alt}\n  </url>`).join('\n')}
+${groups.map(p => LANGS.map(l => `  <url>\n    <loc>${SITE + p[l]}</loc>\n    <lastmod>${UPDATED}</lastmod>\n${altLinks(p)}\n  </url>`).join('\n')).join('\n')}
   <url>
     <loc>${SITE}app/</loc>
     <lastmod>${UPDATED}</lastmod>
@@ -329,9 +447,12 @@ ${LANGS.map(l => `  <url>\n    <loc>${SITE + dir(l)}</loc>\n    <lastmod>${UPDAT
   </url>
 </urlset>
 `);
+// robots.txt only counts at the top of a domain, so it starts working once the site is on its own domain.
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
+
 // llms.txt: a plain summary for AI assistants and search tools that read it (llmstxt.org).
 const e = T.en;
-fs.writeFileSync(path.join(root, 'llms.txt'), `# Tumbao
+write('llms.txt', `# Tumbao
 
 > Tumbao is a salsa rhythm trainer app for Android (iPhone later) and a free web version. It plays a salsa band you can take apart (clave, congas, bongó and bell, timbales, güiro, maracas, bass, piano montuno, trumpets) with a voice counting the dancer's 1 to 8, and has lessons that measure how many milliseconds early or late each tap is.
 
@@ -349,10 +470,21 @@ Availability: ${PLAY_LIVE ? 'Google Play: ' + PLAY_URL : 'Android app coming soo
 - [Web version](${SITE}app/): the free part of the app in the browser
 - [Privacy policy](${SITE}privacy.html): the app collects no data
 
+## Guides
+
+${GUIDES.map(g => `- [${g.en.nav}](${SITE + guidePath(g, 'en')}): ${g.en.desc} Also in [Spanish](${SITE + guidePath(g, 'es')}) and [French](${SITE + guidePath(g, 'fr')}).`).join('\n')}
+
+## Salsa rhythm in short
+
+- Dancers count two bars of music as 1 to 8. Basic step: move on 1, 2, 3 and 5, 6, 7, pause on 4 and 8.
+- 2-3 son clave: strokes on 2, 3, 5, the "and" of 6, and 8. 3-2 son clave: 1, the "and" of 2, 4, 6 and 7.
+- Conga tumbao: slap on 2 and 6, open tones on 4 and 4-and, 8 and 8-and. Cowbell (campana): open strokes on 1, 3, 5 and 7.
+- Bass tumbao: leans on the "and" of 2 and on 4, and avoids stressing the 1. Piano montuno: on the beat for 1 and 2, then off the beat.
+
 ## Questions
 
 ${e.faq.map(([q, a]) => '- ' + q + ' ' + a).join('\n')}
 
 Contact: ${EMAIL}
 `);
-console.log('built index.html, es/index.html, fr/index.html, sitemap.xml, llms.txt' + (PLAY_LIVE ? '' : ' (Google Play badge not linked yet: PLAY_LIVE = false)'));
+console.log(`built ${3 + GUIDES.length * 3} pages, 404.html, sitemap.xml, robots.txt, llms.txt for ${SITE}` + (PLAY_LIVE ? '' : ' (Google Play badge not linked yet: PLAY_LIVE = false)'));
