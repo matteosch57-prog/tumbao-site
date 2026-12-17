@@ -80,6 +80,7 @@ main{max-width:1120px;margin:0 auto;padding:28px 16px 8px}
 .cells span{display:grid;place-items:center;aspect-ratio:1/1.15;border:2px solid var(--tinta);border-radius:6px;background:var(--cal);font:600 15px/1 var(--sans);color:var(--tinta)}
 .cells span.and{font-size:12px;color:var(--soft);background:#efe6cd}
 .cells span.hit{background:var(--rojo);color:var(--cal)}
+.cells span.soft{background:var(--ambar);color:var(--tinta)}
 .cells span:nth-child(8n+1){box-shadow:-3px 0 0 var(--ambar)}
 
 /* free vs full */
@@ -109,6 +110,28 @@ footer p{margin:6px 0} .tm{font-size:13px;color:var(--soft)}
 
 a:focus-visible,summary:focus-visible{outline:3px solid var(--rojo);outline-offset:3px;border-radius:6px}
 
+/* the trainer name inside the main heading */
+.hero h1 .tag{display:block;text-shadow:none;padding:0;letter-spacing:0}
+.readmore{margin:18px 0 0}
+
+/* guide pages */
+main.narrow{max-width:900px}
+.crumbs{font-size:16px;margin:0 0 14px;padding:6px 12px;display:inline-block;background:var(--yeso);border:2px solid var(--tinta);border-radius:9px}
+.guide h1{font:400 clamp(30px,5.4vw,46px)/1.08 var(--slab);color:var(--rojo);margin:0 0 14px}
+.guide h2{font-size:clamp(22px,3.4vw,28px);color:var(--mar);margin:30px 0 10px}
+.lede2{font-size:20px}
+.guide ul,.guide ol{margin:0 0 12px;padding-left:1.3em} .guide li{margin:0 0 7px}
+.chart{margin:14px 0 18px;padding:12px 14px 14px;background:var(--cal);border:2px solid var(--tinta);border-radius:14px;box-shadow:5px 5px 0 var(--tinta)}
+.chart .clave{margin:10px 0 0} .chart .clave:first-child{margin-top:0}
+.clave.wide{grid-template-columns:172px 1fr}
+.clave.wide b{font-size:16px}
+.guide .cta{margin-top:26px}
+.guide .plaque{box-shadow:4px 4px 0 var(--tinta)}
+.guide .badge.soon span{color:var(--tinta)}
+.more h2{font-size:24px;margin-bottom:10px} .more h3{margin-top:18px}
+.more .small{margin:0 0 8px}
+.srcs{margin:0;padding-left:1.2em;font-size:16px} .srcs li{margin:0 0 4px}
+
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;padding:26px 22px 30px;gap:18px;text-align:left}
   .phone{width:min(260px,78%);transform:rotate(1.5deg)}
@@ -122,7 +145,8 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--rojo);outline-offs
   .brand{font-size:26px}
   .lede{font-size:18px}
   .cta{gap:12px} .badge img{width:180px}
-  .clave{grid-template-columns:1fr;gap:6px}
+  .clave,.clave.wide{grid-template-columns:1fr;gap:6px}
+  .chart{padding:10px 10px 12px}
   .cells{gap:2px} .cells span{border-width:1.5px;border-radius:4px;font-size:12px} .cells span.and{font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.plaque{transition:none}}

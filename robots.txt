@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://matteosch57-prog.github.io/tumbao-site/sitemap.xml
